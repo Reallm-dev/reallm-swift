@@ -1,0 +1,29 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: swift test (Xcode 27)
+    # ReallmApple uses Private Cloud Compute, which needs the iOS 27 and macOS 27 SDKs.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: swift test
+
+  oldest-xcode:
+    name: Reallm builds on Xcode 26.4
+    # The oldest Xcode the Reallm product supports (swift-tools-version 6.3).
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo xcode-select -s /Applications/Xcode_26.4.app
+      - run: swift --version
+      - run: swift build --product Reallm
